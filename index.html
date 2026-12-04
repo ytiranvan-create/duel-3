@@ -141,10 +141,10 @@
   #svstick.on { display: block; } #svstick div { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,255,255,.8); }
   #svpanel, #svmodal { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(6,12,22,.7); z-index: 4; padding: 8px; box-sizing: border-box; }
   #svpanel.on, #svmodal.on { display: flex; }
-  .pc { background: var(--card); color: var(--ink); border-radius: 12px; border: 1px solid var(--line); max-width: 760px; width: 100%; max-height: 100%; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .pc { background: var(--card); color: var(--ink); border-radius: 12px; border: 1px solid var(--line); max-width: 760px; width: 100%; max-height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
   .ph { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); } .ph b { font-size: 16px; }
   .ph button { font: 700 16px system-ui, sans-serif; border: none; background: transparent; color: var(--ink); cursor: pointer; padding: 4px 10px; }
-  .pbody { display: flex; gap: 14px; padding: 10px 12px; overflow: auto; touch-action: pan-y; }
+  .pbody { display: flex; gap: 14px; padding: 10px 12px 18px; overflow-y: auto; overflow-x: hidden; flex: 1 1 auto; min-height: 0; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .col { flex: 1; min-width: 0; }
   .lb { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 6px 0 4px; }
   .grid { display: grid; gap: 4px; } .grid.g5 { grid-template-columns: repeat(5, 44px); }
@@ -154,7 +154,7 @@
   .acts button, .sk button, .rc button { font: 600 13px system-ui, sans-serif; padding: 7px 11px; border-radius: 7px; border: none; background: var(--accent); color: var(--accent-ink); cursor: pointer; } button:disabled { opacity: .4; cursor: default; }
   .sk { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; } .sk span { flex: 1; } .sk small { color: var(--muted); } .sk b { min-width: 18px; text-align: center; }
   .eqn { font-size: 12.5px; color: var(--muted); margin: 4px 0; }
-  .rcs { max-height: 44vh; overflow: auto; touch-action: pan-y; }
+  .rcs { touch-action: pan-y; }
   .rc { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); } .rc img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
   .rt { flex: 1; min-width: 0; font-size: 13px; } .rt b { display: block; } .rt small { color: var(--muted); font-size: 11.5px; line-height: 1.35; display: block; } .rt .ok { color: #2f9e5a; } .rt .no { color: #d0463a; }
   .qi { display: flex; align-items: center; gap: 6px; margin: 3px 0; } .qi img { width: 24px; height: 24px; image-rendering: pixelated; } .qb { flex: 1; height: 8px; background: rgba(120,140,170,.25); border-radius: 4px; overflow: hidden; } .qb i { display: block; height: 100%; background: var(--accent); } .qi small { font-size: 11px; color: var(--muted); min-width: 34px; text-align: right; }
@@ -164,6 +164,8 @@
   #backMain { background: transparent; border: none; color: var(--muted); font: 600 13px system-ui, sans-serif; cursor: pointer; padding: 0 0 8px; }
   @media (max-width: 640px) { .pbody { flex-direction: column; } }
   @media (max-height: 460px) { .grid.g5 { grid-template-columns: repeat(5, 40px); } .sl { width: 40px; height: 40px; } .sl img { width: 30px; height: 30px; } #svbars { width: 130px; } .svscr .card { padding: 14px 16px; } .bigbtn { padding: 11px; margin-bottom: 8px; } }
+  #svRot { width: 78px; height: 40px; border-radius: 20px; right: calc(112px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); font-size: 12px; border-width: 2px; display: none; }
+  @media (max-width: 640px) { .col { flex: none; } }
 
 </style>
 </head>
@@ -1314,9 +1316,9 @@ const RECIPES = [
 const RBYID = {}; RECIPES.forEach(r => RBYID[r.id] = r);
 /* ---- мобы ---- */
 const MOB = {
-  chicken:{hp:25,xp:15,spr:'chicken',sc:2,r:14,spd:45,flee:115,drop:[['meat_raw',1,1,1],['feather',1,2,.9],['bone',1,1,.6]]},
+  chicken:{hp:12,xp:15,spr:'chicken',sc:1.25,r:9,spd:45,flee:115,drop:[['meat_raw',1,1,1],['feather',1,2,.9],['bone',1,1,.6]]},
   sheep:{hp:80,xp:40,spr:'sheep_1',sc:2.4,r:22,spd:35,flee:85,drop:[['meat_raw',2,3,1],['bone',1,2,.8],['wool',2,3,1]]},
-  wolf:{hp:60,xp:120,spr:'wolf_idle',sc:1.7,r:24,spd:55,run:150,drop:[['hide',1,1,1],['meat_raw',1,2,1],['bone',1,1,.7]]}
+  wolf:{hp:60,xp:120,spr:'wolf_idle',sc:1.7,r:24,spd:40,run:100,drop:[['hide',1,1,1],['meat_raw',1,2,1],['bone',1,1,.7]]}
 };
 /* ---- навыки ---- */
 const SKILLS = [['str','Сила','+10% к урону'],['vit','Здоровье','+10 к максимуму'],['sta','Выносливость','+15 к максимуму']];
@@ -1333,10 +1335,10 @@ function vnoise(seed, x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf =
 function invNew(n) { return new Array(n).fill(null); }
 function mkSlot(id, n) { const it = ITEMS[id]; const s = { id, n }; if (it.dur) s.d = it.dur; return s; }
 function invCount(inv, id) { let c = 0; for (const s of inv) if (s && s.id === id) c += s.n; return c; }
-function invAdd(inv, id, n, lo, hi) {
+function invAdd(inv, id, n, lo, hi, dur) {
   lo = lo || 0; hi = hi == null ? inv.length : hi; const max = ITEMS[id].s;
   if (max > 1) for (let i = lo; i < hi && n > 0; i++) { const s = inv[i]; if (s && s.id === id && s.n < max) { const t = Math.min(n, max - s.n); s.n += t; n -= t; } }
-  for (let i = lo; i < hi && n > 0; i++) if (!inv[i]) { const t = Math.min(n, max); inv[i] = mkSlot(id, t); n -= t; }
+  for (let i = lo; i < hi && n > 0; i++) if (!inv[i]) { const t = Math.min(n, max); inv[i] = mkSlot(id, t); if (dur != null && ITEMS[id].dur) inv[i].d = dur; n -= t; }
   return n;
 }
 function invTake(inv, id, n) {
@@ -1440,7 +1442,7 @@ function insideBase(px, py) {
 
 /* ===================== ВЫЖИВАНИЕ: игрок, мобы, бой ===================== */
 let P = null, state = 'menu';          // menu | play | dead
-let toasts = [], inputMove = { x: 0, y: 0 }, runHeld = false, strikeHeld = false, atkCd = 0, swing = 0, walkT = 0, insideB = false, insideT = 0, saveT = 0, howlT = 0, nightSpawnT = 0, regenT = 0, hungerT = 0, hurtFlash = 0;
+let placeCell = null, placeRot = 'auto', toasts = [], inputMove = { x: 0, y: 0 }, runHeld = false, strikeHeld = false, atkCd = 0, swing = 0, walkT = 0, insideB = false, insideT = 0, saveT = 0, howlT = 0, nightSpawnT = 0, regenT = 0, hungerT = 0, hurtFlash = 0;
 function toast(s) { toasts.push({ s, t: 2.6 }); if (toasts.length > 4) toasts.shift(); }
 function floatText(x, y, s, col) { texts.push({ x, y, s, col: col || '#fff', t: 1 }); }
 function mkMob(type, x, y, ch) {
@@ -1539,15 +1541,27 @@ function eat(idx) {
   P.hunger = Math.min(100, P.hunger + d.food); s.n--; if (s.n <= 0) P.inv[idx] = null; floatText(P.x, P.y - 70, '+' + d.food + ' еда', '#ffb070');
 }
 /* ---- постройки ---- */
+function ghostTarget() {
+  const f = FACE[P.face]; let cx, cy;
+  if (placeCell) { cx = placeCell.cx; cy = placeCell.cy; } else { cx = Math.floor((P.x + f[0] * 58) / CELL); cy = Math.floor((P.y + f[1] * 58) / CELL); }
+  const o = placeRot === 'auto' ? ((P.face === 'left' || P.face === 'right') ? 'v' : 'h') : placeRot;
+  return { cx, cy, o };
+}
+function canPlaceAt(cx, cy) {
+  if (sIdx.has(cx + ',' + cy)) return 'Клетка занята';
+  const ccx = cx * CELL + CELL / 2, ccy = cy * CELL + CELL / 2;
+  if (dist(P.x, P.y, ccx, ccy) > 230) return 'Слишком далеко';
+  let blocked = false; nearObjs(ccx, ccy, 50, o => { if (o.t !== 'grass' && dist(o.x, o.y, ccx, ccy) < 50) blocked = true; });
+  if (blocked) return 'Мешает дерево или камень';
+  if (Math.abs(P.x - ccx) < 30 && Math.abs(P.y - ccy) < 30) return 'Отойди с этого места';
+  return '';
+}
 function placeStruct(def, slot) {
-  const f = FACE[P.face], cx = Math.floor((P.x + f[0] * 58) / CELL), cy = Math.floor((P.y + f[1] * 58) / CELL);
-  const k = cx + ',' + cy; if (sIdx.has(k)) { toast('Клетка занята'); return; }
-  const ccx = cx * CELL + CELL / 2, ccy = cy * CELL + CELL / 2; let blocked = false;
-  nearObjs(ccx, ccy, 50, o => { if (o.t !== 'grass' && dist(o.x, o.y, ccx, ccy) < 50) blocked = true; });
-  if (blocked) { toast('Мешает дерево или камень'); return; }
-  const s = { id: W.nextId++, t: def.st, cx, cy, o: (P.face === 'left' || P.face === 'right') ? 'v' : 'h', open: false };
+  const g = ghostTarget(), why = canPlaceAt(g.cx, g.cy); if (why) { toast(why); return; }
+  const k = g.cx + ',' + g.cy;
+  const s = { id: W.nextId++, t: def.st, cx: g.cx, cy: g.cy, o: g.o, open: false };
   if (STN[s.t]) { s.inv = invNew(STN[s.t].slots); s.q = []; s.pr = 0; }
-  W.structs.push(s); sIdx.set(k, s); slot.n--; if (slot.n <= 0) P.inv[20 + P.sel] = null; toast('Поставлено: ' + def.n);
+  W.structs.push(s); sIdx.set(k, s); slot.n--; if (slot.n <= 0) P.inv[20 + P.sel] = null; placeCell = null; toast('Поставлено: ' + def.n);
 }
 function removeStruct(s) {
   if (s.inv && s.inv.some(x => x)) { toast('Сначала опустоши ' + (STN[s.t] ? STN[s.t].n.toLowerCase() : 'постройку')); return; }
@@ -1638,7 +1652,7 @@ function updateProjs(dt) {
   projs = projs.filter(p => p.d < 520);
 }
 function updateLoot(dt) {
-  for (const l of loot) { l.t += dt; if (l.t > .4 && dist(P.x, P.y, l.x, l.y) < 34 && state === 'play') { const ty = ITEMS[l.id].type; let left = l.n; if (ty === 'tool' || ty === 'weapon' || ty === 'place' || ty === 'food') left = invAdd(P.inv, l.id, left, 20, 25); left = invAdd(P.inv, l.id, left); const got = l.n - left; if (got > 0) { if (!W.seen[l.id]) giveItem(l.id, 0, true); floatText(P.x, P.y - 70, '+' + got + ' ' + ITEMS[l.id].n, '#ffe8a0'); } l.n = left; } }
+  for (const l of loot) { l.t += dt; if (l.t > .4 && dist(P.x, P.y, l.x, l.y) < 34 && state === 'play') { const ty = ITEMS[l.id].type; let left = l.n; if (ty === 'tool' || ty === 'weapon' || ty === 'place' || ty === 'food') left = invAdd(P.inv, l.id, left, 20, 25, l.d); left = invAdd(P.inv, l.id, left, 0, P.inv.length, l.d); const got = l.n - left; if (got > 0) { if (!W.seen[l.id]) giveItem(l.id, 0, true); floatText(P.x, P.y - 70, '+' + got + ' ' + ITEMS[l.id].n, '#ffe8a0'); } l.n = left; } }
   loot = loot.filter(l => l.n > 0 && l.t < 600);
 }
 /* ---- главный шаг ---- */
@@ -1652,7 +1666,7 @@ function stepPlay(dt) {
     const r = push(P.x + nx * sp * dt, P.y + ny * sp * dt, 12); P.x = r[0]; P.y = r[1];
     if (Math.abs(nx) > Math.abs(ny)) P.face = nx > 0 ? 'right' : 'left'; else P.face = ny > 0 ? 'down' : 'up';
     walkT += dt * (running && !P._exh ? 11 : 7);
-    if (running && !P._exh) P.sta = Math.max(0, P.sta - 20 * dt);
+    if (running && !P._exh) P.sta = Math.max(0, P.sta - 20 / 3 * dt);
   } else { walkT = 0; if (P.sta < maxSta()) P.sta = Math.min(maxSta(), P.sta + 25 * dt); }
   if (!(running && !P._exh) && mv > .05 && P.sta < maxSta()) P.sta = Math.min(maxSta(), P.sta + 12 * dt);
   hungerT += dt; if (hungerT >= 12) { hungerT -= 12; P.hunger = Math.max(0, P.hunger - 1); }
@@ -1706,14 +1720,29 @@ function drawPlayer(px, py) {
   const view = P.face === 'down' ? 'front' : P.face === 'up' ? 'back' : 'side', flip = P.face === 'left';
   const frames = [1, 2, 3, 2], fr = walkT > 0 ? frames[Math.floor(walkT) % 4] : 2, dy = fr === 2 ? 0 : 1;
   const it = held(), def = it ? ITEMS[it.id] : null, wid = def && ICO[it.id] ? it.id : null;
-  let ang = 0; if (swing > 0) { const t = 1 - swing / .25; ang = t < .35 ? -55 + t / .35 * 40 : t < .75 ? -15 + (t - .35) / .4 * 85 : 70 - (t - .75) / .25 * 70; if (it && ITEMS[it.id].bow) ang = 0; }
-  ctx.save(); ctx.translate(px, py); if (flip) ctx.scale(-1, 1); ctx.translate(-32, -62 + dy);
+  const st = swing > 0 ? 1 - swing / .25 : 0;
+  let ang = 0; if (swing > 0) { ang = st < .35 ? -55 + st / .35 * 40 : st < .75 ? -15 + (st - .35) / .4 * 85 : 70 - (st - .75) / .25 * 70; if (it && ITEMS[it.id].bow) ang = 0; }
+  // бросок вперёд при ударе
+  const lunge = swing > 0 ? Math.sin(st * Math.PI) * 3 : 0, f = FACE[P.face];
+  ctx.save(); ctx.translate(px + f[0] * lunge, py + f[1] * lunge * .6); if (flip) ctx.scale(-1, 1); ctx.translate(-32, -62 + dy);
   if (hurtFlash > 0) ctx.globalAlpha = .6 + Math.sin(hurtFlash * 60) * .3;
   if (view === 'back' && wid) drawHeld(wid, view, false, ang);
   ctx.drawImage(IMG['ch_' + view + '_' + fr], 0, 0);
   if (P.equip.torso) ctx.drawImage(IMG['cloak_' + view], 0, 0);
   if (view !== 'back' && wid) drawHeld(wid, view, false, ang);
+  if (swing > 0 && !wid) drawPunch(view, st);
   ctx.restore();
+}
+function drawPunch(view, st) {
+  // рука вытягивается в сторону взгляда, на конце кулак
+  const ext = st < .5 ? st / .5 : (1 - st) / .5;            // 0..1..0
+  const sh = { front: [20, 30], back: [44, 30], side: [31, 30] }[view];   // плечо
+  const dir = view === 'side' ? [1, .1] : view === 'front' ? [-.25, 1] : [.25, -1];
+  const len = 6 + ext * 12, fx = sh[0] + dir[0] * len, fy = sh[1] + dir[1] * len + 4;
+  const seg = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(sh[0], sh[1] + 4); ctx.lineTo(fx, fy); ctx.stroke(); };
+  seg(7, '#240f0b'); seg(4, '#f0be96');
+  const fist = (s, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(fx - s / 2), Math.round(fy - s / 2), s, s); };
+  fist(8, '#240f0b'); fist(6, '#f0be96'); ctx.fillStyle = '#d89c78'; ctx.fillRect(Math.round(fx - 3), Math.round(fy + 1), 6, 2);
 }
 /* ---- мобы ---- */
 function mobSprite(m) {
@@ -1775,6 +1804,13 @@ function render(dt) {
       if (m.hp < md.hp) { const w = 36; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(m.x - w / 2, m.y - md.sc * 24 - 8, w, 4); ctx.fillStyle = '#e5453a'; ctx.fillRect(m.x - w / 2 + .5, m.y - md.sc * 24 - 7.5, (w - 1) * Math.max(0, m.hp / md.hp), 3); }
     } else if (e.pl) { shadow(P.x, P.y, 16); drawPlayer(P.x, P.y); }
   }
+  // призрак установки
+  { const it = held(), def = it ? ITEMS[it.id] : null;
+    if (def && def.type === 'place') { const g = ghostTarget(), why = canPlaceAt(g.cx, g.cy), x = g.cx * CELL, y = g.cy * CELL;
+      let name = 's_' + def.st; if (def.st === 'fence') name = g.o === 'h' ? 's_fence' : 's_fence_side'; else if (def.st === 'gate') name = g.o === 'h' ? 's_gate_closed' : 's_gate_side_closed';
+      ctx.save(); ctx.globalAlpha = .55; ctx.drawImage(IMG[name], x, y, 64, 64); ctx.globalAlpha = 1;
+      ctx.fillStyle = why ? 'rgba(255,60,50,.28)' : 'rgba(80,255,120,.22)'; ctx.fillRect(x, y, 64, 64);
+      ctx.strokeStyle = why ? '#ff5a4a' : '#7dff9a'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(x + 1, y + 1, 62, 62); ctx.restore(); } }
   for (const p of projs) { const im = IMG.t_arrow, a = Math.atan2(p.vy, p.vx); ctx.save(); ctx.translate(p.x, p.y + 30); ctx.rotate(a + Math.PI / 4); ctx.drawImage(im, -16, -16, 32, 32); ctx.restore(); }
   ctx.font = 'bold 9px system-ui, sans-serif'; ctx.textAlign = 'center';
   for (const t of texts) { ctx.globalAlpha = Math.min(1, t.t * 2); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(t.s, t.x, t.y); ctx.fillStyle = t.col; ctx.fillText(t.s, t.x, t.y); } ctx.globalAlpha = 1;
@@ -1808,7 +1844,7 @@ function slotHtml(s, sel, attr) {
 const hud = document.createElement('div'); hud.id = 'svhud';
 hud.innerHTML = '<div id="svbars"><div class="bar hp"><i></i><span></span></div><div class="bar hg"><i></i><span></span></div><div class="bar st"><i></i><span></span></div><div class="bar xp"><i></i><span></span></div></div>' +
   '<div id="svclock"></div><div id="svtoasts"></div><div id="svhot"></div>' +
-  '<button class="sbtn" id="svStrike" type="button">Удар</button><button class="sbtn sm" id="svInvB" type="button">Рюкзак</button><button class="sbtn sm" id="svCraftB" type="button">Крафт</button><button class="sbtn sm" id="svMenuB" type="button">Меню</button>' +
+  '<button class="sbtn" id="svStrike" type="button">Удар</button><button class="sbtn sm" id="svInvB" type="button">Рюкзак</button><button class="sbtn sm" id="svCraftB" type="button">Крафт</button><button class="sbtn sm" id="svMenuB" type="button">Меню</button><button class="sbtn" id="svRot" type="button">Повернуть</button>' +
   '<div id="svstick"><div></div></div>';
 app.appendChild(hud);
 const panel = document.createElement('div'); panel.id = 'svpanel'; app.appendChild(panel);
@@ -1822,6 +1858,7 @@ function updateHud() {
   let h = ''; for (let i = 0; i < 5; i++) h += slotHtml(P.inv[20 + i], i === P.sel, 'data-hot="' + i + '"');
   const hs = $('svhot'); if (hs._h !== h) { hs.innerHTML = h; hs._h = h; }
   const it = held(); $('svStrike').textContent = it && ITEMS[it.id].type === 'place' ? 'Поставить' : it && ITEMS[it.id].type === 'food' ? 'Съесть' : 'Удар';
+  $('svRot').style.display = it && (it.id === 'fence' || it.id === 'gate') ? 'block' : 'none';
 }
 /* ---- панели ---- */
 function closePanel() { panel.className = ''; panel.innerHTML = ''; openStn = null; openMode = null; selSlot = null; }
@@ -1858,7 +1895,11 @@ function showHand() {
   openMode = 'hand'; panel.className = 'on'; const q = W.hq || [];
   panel.innerHTML = '<div class="pc"><div class="ph"><b>Крафт руками</b><button id="pClose">✕</button></div><div class="pbody"><div class="col"><div class="lb">Рецепты (ресурсы берутся из рюкзака)</div><div class="rcs">' + recipeRows('hand', 'hand') + '</div></div><div class="col"><div class="lb">Очередь</div><div class="q">' + (q.length ? q.map(j => '<div class="qi"><img src="' + IMG[ITEMS[RBYID[j.rid].out].i].src + '" alt=""><div class="qb"><i style="width:' + (j.p / j.time * 100) + '%"></i></div><small>' + Math.ceil(j.time - j.p) + ' с</small></div>').join('') : '<div class="eqn">Пусто</div>') + '</div></div></div></div>';
 }
-function refreshPanel() { if (openMode === 'inv') showInventory(); else if (openMode === 'stn' && openStn) showStation(openStn); else if (openMode === 'hand') showHand(); }
+function refreshPanel() {
+  const sels = '.pc,.pbody,.rcs', tops = [...panel.querySelectorAll(sels)].map(e => e.scrollTop);
+  if (openMode === 'inv') showInventory(); else if (openMode === 'stn' && openStn) showStation(openStn); else if (openMode === 'hand') showHand();
+  panel.querySelectorAll(sels).forEach((e, i) => { e.scrollTop = tops[i] || 0; });
+}
 panel.addEventListener('click', e => {
   const t = e.target.closest('button,[data-g],[data-eq]'); if (!t) return;
   if (t.id === 'pClose') { closePanel(); return; }
@@ -1867,13 +1908,13 @@ panel.addEventListener('click', e => {
   if (t.dataset.eq) { if (P.equip.torso) { const l = invAdd(P.inv, P.equip.torso.id, 1); if (!l) P.equip.torso = null; else toast('Рюкзак полон'); } refreshPanel(); return; }
   if (t.dataset.a) {
     const a = t.dataset.a;
-    if (a === 'takeall') { openStn.inv.forEach((s, i) => { if (s) { const l = invAdd(P.inv, s.id, s.n); if (l === 0) openStn.inv[i] = null; else s.n = l; } }); }
-    else if (a === 'putall') { P.inv.forEach((s, i) => { if (s && i < 20) { const l = invAdd(openStn.inv, s.id, s.n); if (l === 0) P.inv[i] = null; else s.n = l; } }); }
+    if (a === 'takeall') { openStn.inv.forEach((s, i) => { if (s) { const l = invAdd(P.inv, s.id, s.n, 0, P.inv.length, s.d); if (l === 0) openStn.inv[i] = null; else s.n = l; } }); }
+    else if (a === 'putall') { P.inv.forEach((s, i) => { if (s && i < 20) { const l = invAdd(openStn.inv, s.id, s.n, 0, openStn.inv.length, s.d); if (l === 0) P.inv[i] = null; else s.n = l; } }); }
     else if (selSlot) {
       const s = P.inv[selSlot.i];
       if (a === 'use' && s) eat(selSlot.i);
       if (a === 'equip' && s) { const d = ITEMS[s.id]; const old = P.equip.torso; P.equip.torso = { id: s.id, n: 1 }; P.inv[selSlot.i] = null; if (old) invAdd(P.inv, old.id, 1); }
-      if (a === 'drop' && s) { loot.push({ id: s.id, n: s.n, x: P.x + FACE[P.face][0] * 40, y: P.y + FACE[P.face][1] * 40, t: -1.5 }); P.inv[selSlot.i] = null; }
+      if (a === 'drop' && s) { loot.push({ id: s.id, n: s.n, d: s.d, x: P.x + FACE[P.face][0] * 40, y: P.y + FACE[P.face][1] * 40, t: -1.5 }); P.inv[selSlot.i] = null; }
       selSlot = null;
     }
     refreshPanel(); return;
@@ -1883,7 +1924,7 @@ panel.addEventListener('click', e => {
     if (openMode === 'stn' && openStn) {
       // быстрый перенос между станком и рюкзаком
       const from = inv, to = tag === 'p' ? openStn.inv : P.inv, s = from[i];
-      if (s) { const l = invAdd(to, s.id, s.n); if (l === 0) from[i] = null; else s.n = l; if (s.d != null) { /* прочность сохраняется в слоте */ } }
+      if (s) { const l = invAdd(to, s.id, s.n, 0, to.length, s.d); if (l === 0) from[i] = null; else s.n = l; }
       refreshPanel(); return;
     }
     if (selSlot && selSlot.tag === 'p') { const a = P.inv[selSlot.i], b = P.inv[i]; if (selSlot.i !== i) { if (a && b && a.id === b.id && ITEMS[a.id].s > 1) { const m = ITEMS[a.id].s, mv = Math.min(a.n, m - b.n); b.n += mv; a.n -= mv; if (!a.n) P.inv[selSlot.i] = null; } else { P.inv[selSlot.i] = b; P.inv[i] = a; } } selSlot = null; }
@@ -1892,12 +1933,22 @@ panel.addEventListener('click', e => {
   }
 });
 hud.addEventListener('click', e => {
-  const t = e.target.closest('[data-hot]'); if (t) { P.sel = +t.dataset.hot; return; }
+  const t = e.target.closest('[data-hot]'); if (t) { P.sel = +t.dataset.hot; placeCell = null; placeRot = 'auto'; const it = held(); if (it && ITEMS[it.id].type === 'place') toast('Коснись клетки на земле, куда поставить, и нажми «Поставить»'); return; }
 });
 $('svInvB').addEventListener('click', () => { if (openMode === 'inv') closePanel(); else { closePanel(); showInventory(); } });
 $('svCraftB').addEventListener('click', () => { if (openMode === 'hand') closePanel(); else { closePanel(); showHand(); } });
 $('svMenuB').addEventListener('click', () => showPause());
-setInterval(() => { if (state === 'play' && (openMode === 'stn' || openMode === 'hand') && panel.className === 'on') { const s = $('svpanel'); const keep = s.querySelector('.rcs'), top = keep ? keep.scrollTop : 0; refreshPanel(); const k2 = s.querySelector('.rcs'); if (k2) k2.scrollTop = top; } }, 1000);
+$('svRot').addEventListener('click', () => { placeRot = ghostTarget().o === 'h' ? 'v' : 'h'; });
+let lastSig = '';
+const invSig = inv => inv.map(x => x ? x.id + x.n : '').join(',');
+function panelSig() { if (openMode === 'stn' && openStn) return invSig(openStn.inv) + '|' + (openStn.q || []).map(j => j.rid).join(',') + '|' + invSig(P.inv); if (openMode === 'hand') return invSig(P.inv) + '|' + (W.hq || []).map(j => j.rid).join(','); return ''; }
+setInterval(() => {
+  if (state !== 'play' || panel.className !== 'on' || (openMode !== 'stn' && openMode !== 'hand')) return;
+  const sig = panelSig();
+  if (sig !== lastSig) { lastSig = sig; refreshPanel(); return; }
+  const q = openMode === 'hand' ? W.hq : openStn.q;
+  panel.querySelectorAll('.qi').forEach((el, i) => { const j = q && q[i]; if (!j) return; el.querySelector('.qb i').style.width = (j.p / j.time * 100) + '%'; el.querySelector('small').textContent = Math.ceil(j.time - j.p) + ' с'; });
+}, 500);
 /* ---- пауза, смерть ---- */
 const modal = document.createElement('div'); modal.id = 'svmodal'; app.appendChild(modal);
 function showPause() { if (state !== 'play') return; modal.className = 'on'; modal.innerHTML = '<div class="mc"><h2>Пауза</h2><p class="sub">' + esc(W.name) + '</p><button id="mResume">Продолжить</button><button id="mExit">Выйти в меню</button></div>'; }
@@ -1907,6 +1958,14 @@ modal.addEventListener('click', e => {
   const id = e.target.id;
   if (id === 'mResume') hideDeath(); else if (id === 'mRespawn') respawn(); else if (id === 'mExit') { exitToMenu(); }
 });
+function svFullscreen() {
+  try {
+    if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return;
+    const el = document.documentElement, p = el.requestFullscreen ? el.requestFullscreen() : null;
+    const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+    if (p && p.then) p.then(lock).catch(() => {}); else lock();
+  } catch (e) {}
+}
 /* ---- взаимодействие касанием ---- */
 function interactAt(wx, wy) {
   if (state !== 'play') return;
@@ -1915,8 +1974,8 @@ function interactAt(wx, wy) {
   loot.forEach(l => test(Math.abs(wx - l.x) < 22 && wy > l.y - 40 && wy < l.y + 8, { y: l.y, loot: l }));
   W.structs.forEach(s => test(wx > s.cx * CELL && wx < s.cx * CELL + 64 && wy > s.cy * CELL - 6 && wy < s.cy * CELL + 70, { y: s.cy * CELL + 64, s }));
   nearObjs(wx, wy, 130, o => { if (o.t === 'grass') test(Math.abs(wx - o.x) < 20 && wy > o.y - 30 && wy < o.y + 8, { y: o.y, g: o }); else if (o.t === 'tree') test(Math.abs(wx - o.x) < 40 && wy > o.y - 100 && wy < o.y + 6, { y: o.y, tree: o }); else test(Math.abs(wx - o.x) < 40 && wy > o.y - 50 && wy < o.y + 8, { y: o.y, rock: o }); });
-  if (!best) return;
-  if (best.loot) { const l = best.loot; if (dist(P.x, P.y, l.x, l.y) > 120) { toast('Слишком далеко'); return; } const ty = ITEMS[l.id].type; let left = l.n; if (ty === 'tool' || ty === 'weapon' || ty === 'place' || ty === 'food') left = invAdd(P.inv, l.id, left, 20, 25); left = invAdd(P.inv, l.id, left); l.n = left; floatText(P.x, P.y - 70, '+' + ITEMS[l.id].n, '#ffe8a0'); if (!W.seen[l.id]) giveItem(l.id, 0, true); return; }
+  if (!best) { const it = held(); if (it && ITEMS[it.id].type === 'place') { const cx = Math.floor(wx / CELL), cy = Math.floor(wy / CELL); placeCell = { cx, cy }; const why = canPlaceAt(cx, cy); if (why) toast(why); } return; }
+  if (best.loot) { const l = best.loot; if (dist(P.x, P.y, l.x, l.y) > 120) { toast('Слишком далеко'); return; } const ty = ITEMS[l.id].type; let left = l.n; if (ty === 'tool' || ty === 'weapon' || ty === 'place' || ty === 'food') left = invAdd(P.inv, l.id, left, 20, 25, l.d); left = invAdd(P.inv, l.id, left, 0, P.inv.length, l.d); l.n = left; floatText(P.x, P.y - 70, '+' + ITEMS[l.id].n, '#ffe8a0'); if (!W.seen[l.id]) giveItem(l.id, 0, true); return; }
   if (best.g) { const o = best.g; if (dist(P.x, P.y, o.x, o.y) > 100) { toast('Подойди ближе'); return; } W.removed[o.id] = W.time; giveItem('fiber', 1 + Math.floor(Math.random() * 2)); gainXp(1); return; }
   if (best.tree || best.rock) { toast(best.tree ? 'Руби топором: кнопка «Удар»' : 'Бей киркой: кнопка «Удар»'); return; }
   if (best.s) {
@@ -1969,6 +2028,7 @@ function frame(now) {
   keyMove(); if (state !== 'menu') { if (state === 'play') { if (modal.className !== 'on') stepPlay(dt); } else { updateChunks(P.x, P.y); } render(dt); updateHud(); }
 }
 function startWorld(w) {
+  svFullscreen();
   W = w; P = W.p; if (!W.hq) W.hq = []; rebuildIdx(); chunks.clear(); mobs = []; loot = []; projs = []; texts = []; toasts = [];
   const el = Math.min(7200, Math.max(0, (Date.now() - (W.savedAt || Date.now())) / 1000)); W.structs.forEach(s => { if (s.q && s.q.length) stationTick(s, el); }); handTick(Math.min(el, 5));
   P._exh = false; state = 'play'; running = true; document.body.classList.add('sv'); hide('svMainMenu'); hide('svMenu'); hide('svCreate'); hud.className = 'on'; closePanel(); hideDeath(); resize(); window.SV_ACTIVE = true;
@@ -2000,7 +2060,7 @@ let hardSel = false;
 $('svMode').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { hardSel = b.dataset.h === '1'; $('svMode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); }));
 $('svCreateGo').addEventListener('click', () => { const w = createWorld($('svName').value, hardSel); W = w; saveWorld(); startWorld(w); });
 $('mmBattle').addEventListener('click', () => { document.body.classList.remove('sv'); window.SV_ACTIVE = false; hide('svMainMenu'); $('overlay').classList.remove('off'); });
-$('mmSurv').addEventListener('click', () => { if (!svReady) { $('mmSurv').textContent = 'Загрузка…'; setTimeout(() => $('mmSurv').click(), 300); return; } $('mmSurv').textContent = 'Выживание'; showSvMenu(); });
+$('mmSurv').addEventListener('click', () => { if (!svReady) { $('mmSurv').textContent = 'Загрузка…'; setTimeout(() => $('mmSurv').click(), 300); return; } $('mmSurv').textContent = 'Выживание'; svFullscreen(); showSvMenu(); });
 $('backMain').addEventListener('click', () => { showMain(); });
 
 let svReady = false;
