@@ -1442,7 +1442,7 @@ function insideBase(px, py) {
 
 /* ===================== ВЫЖИВАНИЕ: игрок, мобы, бой ===================== */
 let P = null, state = 'menu';          // menu | play | dead
-let placeCell = null, placeRot = 'auto', toasts = [], inputMove = { x: 0, y: 0 }, runHeld = false, strikeHeld = false, atkCd = 0, swing = 0, walkT = 0, insideB = false, insideT = 0, saveT = 0, howlT = 0, nightSpawnT = 0, regenT = 0, hungerT = 0, hurtFlash = 0;
+let scanT = 0, placeCell = null, placeRot = 'auto', toasts = [], inputMove = { x: 0, y: 0 }, runHeld = false, strikeHeld = false, atkCd = 0, swing = 0, walkT = 0, insideB = false, insideT = 0, saveT = 0, howlT = 0, nightSpawnT = 0, regenT = 0, hungerT = 0, hurtFlash = 0;
 function toast(s) { toasts.push({ s, t: 2.6 }); if (toasts.length > 4) toasts.shift(); }
 function floatText(x, y, s, col) { texts.push({ x, y, s, col: col || '#fff', t: 1 }); }
 function mkMob(type, x, y, ch) {
@@ -1453,8 +1453,12 @@ function gainXp(n) {
   P.xp += n;
   while (P.xp >= 100 * P.lvl) { P.xp -= 100 * P.lvl; P.lvl++; P.pts++; toast('Уровень ' + P.lvl + '! Очко навыка +1'); }
 }
+function noteSeen(id) {
+  if (!id || W.seen[id]) return; W.seen[id] = 1;
+  RECIPES.forEach(r => { if (r.key === id && !W.unlocked[r.id]) { W.unlocked[r.id] = 1; toast('Открыт рецепт: ' + ITEMS[r.out].n); } });
+}
 function giveItem(id, n, silent) {
-  if (!W.seen[id]) { W.seen[id] = 1; RECIPES.forEach(r => { if (r.key === id && !W.unlocked[r.id]) { W.unlocked[r.id] = 1; toast('Открыт рецепт: ' + ITEMS[r.out].n); } }); }
+  noteSeen(id);
   const ty = ITEMS[id].type; let left = n;
   if (ty === 'tool' || ty === 'weapon' || ty === 'place' || ty === 'food') left = invAdd(P.inv, id, left, 20, 25);
   left = invAdd(P.inv, id, left);
@@ -1576,7 +1580,7 @@ function stationTick(s, dt) {
   while (left > 0 && s.q.length) {
     const j = s.q[0], need = j.time - j.p;
     if (left < need) { j.p += left; left = 0; }
-    else { const r = RBYID[j.rid]; const rest = invAdd(s.inv, r.out, r.n); if (rest > 0) { const added = r.n - rest; if (added > 0) invTake(s.inv, r.out, added); j.p = j.time - .01; break; } left -= need; s.q.shift(); }
+    else { const r = RBYID[j.rid]; const rest = invAdd(s.inv, r.out, r.n); if (rest > 0) { const added = r.n - rest; if (added > 0) invTake(s.inv, r.out, added); j.p = j.time - .01; break; } noteSeen(r.out); left -= need; s.q.shift(); }
   }
 }
 function queueCraft(owner, r) {
@@ -1674,6 +1678,7 @@ function stepPlay(dt) {
   if (P.hunger <= 0) { if (regenT >= 2) { regenT = 0; hurtPlayer(1); } } else if (P.hunger > 40 && P.hp < maxHp() && regenT >= 5) { regenT = 0; P.hp = Math.min(maxHp(), P.hp + 1); }
   if (atkCd > 0) atkCd -= dt; if (swing > 0) swing -= dt; if (hurtFlash > 0) hurtFlash -= dt;
   if (strikeHeld) strike();
+  scanT -= dt; if (scanT <= 0) { scanT = 1; P.inv.forEach(s => { if (s) noteSeen(s.id); }); W.structs.forEach(st => { if (st.inv) st.inv.forEach(s => { if (s) noteSeen(s.id); }); }); }
   handTick(dt); W.structs.forEach(s => stationTick(s, dt));
   updateChunks(P.x, P.y); updateMobs(dt); nightPacks(dt); updateProjs(dt); updateLoot(dt);
   insideT -= dt; if (insideT <= 0) { insideT = .3; insideB = insideBase(P.x, P.y); }
@@ -1941,7 +1946,8 @@ $('svMenuB').addEventListener('click', () => showPause());
 $('svRot').addEventListener('click', () => { placeRot = ghostTarget().o === 'h' ? 'v' : 'h'; });
 let lastSig = '';
 const invSig = inv => inv.map(x => x ? x.id + x.n : '').join(',');
-function panelSig() { if (openMode === 'stn' && openStn) return invSig(openStn.inv) + '|' + (openStn.q || []).map(j => j.rid).join(',') + '|' + invSig(P.inv); if (openMode === 'hand') return invSig(P.inv) + '|' + (W.hq || []).map(j => j.rid).join(','); return ''; }
+const unl = () => Object.keys(W.unlocked).length;
+function panelSig() { if (openMode === 'stn' && openStn) return unl() + '|' + invSig(openStn.inv) + '|' + (openStn.q || []).map(j => j.rid).join(',') + '|' + invSig(P.inv); if (openMode === 'hand') return unl() + '|' + invSig(P.inv) + '|' + (W.hq || []).map(j => j.rid).join(','); return ''; }
 setInterval(() => {
   if (state !== 'play' || panel.className !== 'on' || (openMode !== 'stn' && openMode !== 'hand')) return;
   const sig = panelSig();
